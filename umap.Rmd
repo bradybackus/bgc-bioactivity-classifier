@@ -1,0 +1,210 @@
+---
+title: "CreatingBioactivities"
+author: "Jaden"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+
+```{r}
+
+## Creating a UMAP clustering graph for data file three
+## This map has the "other" group
+## Coded by Jaden Acevedo
+
+library(umap)
+library(ggplot2)
+library(dplyr)
+
+## For Data1.csv -- this is the is/isn't binary antibiotic data
+data1_df <- read.csv("Data1.csv")
+data1_df$is_antibiotic <- as.factor(data1_df$is_antibiotic)
+
+# Numeric PFAM features
+X1 <- data1_df %>% select(-bgc_id, -is_antibiotic)
+
+# Remove zero-variance columns
+X1 <- X1[, apply(X1, 2, var) > 0]
+
+um_1 <- umap(X1, n_neighbors = 30, min_dist = 0.1, metric = "euclidean")
+
+um_df_1 <- data.frame(
+  UMAP1 = um_1$layout[,1],
+  UMAP2 = um_1$layout[,2],
+  is_antibiotic = data1_df$is_antibiotic
+)
+
+um_1_plot <- ggplot(um_df_1, aes(UMAP1, UMAP2, color = is_antibiotic)) +
+  geom_point(alpha = 0.8, size = 3) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "UMAP Projection of BGC PFAM Profiles",
+    subtitle = "Dataset 1"
+  ) +
+  scale_color_brewer(palette = "Dark2")
+
+## For Data2.csv
+## UMAP 2 has the "other" group UMAP 3 does not
+
+data2_df <- read.csv("Data2.csv")
+data2_df$target <- as.factor(data2_df$target)
+
+# Numeric PFAM features
+X2 <- data2_df %>% select(-bgc_id, -target)
+
+# Remove zero-variance columns
+X2 <- X2[, apply(X2, 2, var) > 0]
+
+# UMAP
+um_2 <- umap(X2, n_neighbors = 30, min_dist = 0.1, metric = "euclidean")
+
+um_df_2 <- data.frame(
+  UMAP1 = um_2$layout[,1],
+  UMAP2 = um_2$layout[,2],
+  target = data2_df$target
+)
+
+um_2_plot <- ggplot(um_df_2, aes(UMAP1, UMAP2, color = target)) +
+  geom_point(alpha = 0.8, size = 3) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "UMAP Projection of BGC PFAM Profiles",
+    subtitle = "Dataset 2 (All Groups)"
+  ) +
+  scale_color_brewer(palette = "Dark2")
+
+data2_df_no_other <- data2_df %>% filter(target != "Other")
+data2_df_no_other$target <- as.factor(data2_df_no_other$target)
+
+# Numeric PFAM features
+X3 <- data2_df_no_other %>% select(-bgc_id, -target)
+
+# Remove zero-variance columns
+X3 <- X3[, apply(X3, 2, var) > 0]
+
+# UMAP
+um_3 <- umap(X3, n_neighbors = 30, min_dist = 0.1, metric = "euclidean")
+
+um_df_3 <- data.frame(
+  UMAP1 = um_3$layout[,1],
+  UMAP2 = um_3$layout[,2],
+  target = data2_df_no_other$target
+)
+
+um_3_plot <- ggplot(um_df_3, aes(UMAP1, UMAP2, color = target)) +
+  geom_point(alpha = 0.8, size = 3) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "UMAP Projection of BGC PFAM Profiles",
+    subtitle = "Dataset 2 (No Other)"
+  ) +
+  scale_color_brewer(palette = "Dark2")
+
+
+## For Data3.csv -- 
+## UMAP 4 has the "other" group UMAP 5 does not
+
+data3_df <- read.csv("Data3.csv")
+data3_df$target <- as.factor(data3_df$target)
+
+# Numeric PFAM features
+X4 <- data3_df %>% select(-bgc_id, -target)
+
+# Remove zero-variance columns
+X4 <- X4[, apply(X4, 2, var) > 0]
+
+# UMAP
+um_4 <- umap(X4, n_neighbors = 30, min_dist = 0.1, metric = "euclidean")
+
+um_df_4 <- data.frame(
+  UMAP1 = um_4$layout[,1],
+  UMAP2 = um_4$layout[,2],
+  target = data3_df$target
+)
+
+um_4_plot <- ggplot(um_df_4, aes(UMAP1, UMAP2, color = target)) +
+  geom_point(alpha = 0.8, size = 3) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "UMAP Projection of BGC PFAM Profiles (No Other)",
+    subtitle = "Dataset 3 (All Groups)"
+  ) +
+  scale_color_brewer(palette = "Dark2")
+
+data3_df_no_other <- data3_df %>% filter(target != "Other")
+
+data3_df_no_other$target <- as.factor(data3_df_no_other$target)
+
+# Numeric PFAM features
+X5 <- data3_df_no_other %>% select(-bgc_id, -target)
+
+# Remove zero-variance columns
+X5 <- X5[, apply(X5, 2, var) > 0]
+
+# UMAP
+um_5 <- umap(X5, n_neighbors = 30, min_dist = 0.1, metric = "euclidean")
+
+um_df_5 <- data.frame(
+  UMAP1 = um_5$layout[,1],
+  UMAP2 = um_5$layout[,2],
+  target = data3_df_no_other$target
+)
+
+um_5_plot <- ggplot(um_df_5, aes(UMAP1, UMAP2, color = target)) +
+  geom_point(alpha = 0.8, size = 3) +
+  theme_minimal(base_size = 14) +
+  labs(
+    title = "UMAP Projection of BGC PFAM Profiles (No Other)",
+    subtitle = "Dataset 3 (No Other)"
+  ) +
+  scale_color_brewer(palette = "Dark2")
+
+## Calculate sillhouette scores for the UMAPS
+library(cluster)
+
+## Function to compute mean silhouette score
+compute_sil <- function(um_layout, labels) {
+  # convert labels to integers
+  lab_int <- as.numeric(as.factor(labels))
+  
+  # compute silhouette
+  sil <- silhouette(lab_int, dist(um_layout))
+  mean(sil[, 3])
+}
+
+## UMAP 1
+sil_1 <- compute_sil(um_1$layout, um_df_1$is_antibiotic)
+cat("Silhouette score UMAP 1:", sil_1, "\n")
+
+## UMAP 2
+sil_2 <- compute_sil(um_2$layout, um_df_2$target)
+cat("Silhouette score UMAP 2:", sil_2, "\n")
+
+## UMAP 3
+sil_3 <- compute_sil(um_3$layout, um_df_3$target)
+cat("Silhouette score UMAP 3:", sil_3, "\n")
+
+## UMAP 4
+sil_4 <- compute_sil(um_4$layout, um_df_4$target)
+cat("Silhouette score UMAP 4:", sil_4, "\n")
+
+## UMAP 5
+sil_5 <- compute_sil(um_5$layout, um_df_5$target)
+cat("Silhouette score UMAP 5:", sil_5, "\n")
+
+
+
+## Print UMAPS. ALso save UMAP as picture for the slides
+um_1_plot
+um_2_plot
+um_3_plot
+um_4_plot
+um_5_plot
+ggsave("um_1_plot.png", um_1_plot)
+ggsave("um_2_plot.png", um_2_plot)
+ggsave("um_3_plot.png", um_3_plot)
+ggsave("um_4_plot.png", um_4_plot)
+ggsave("um_5_plot.png", um_5_plot)
+
+```
+
